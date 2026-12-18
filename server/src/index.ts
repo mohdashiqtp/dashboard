@@ -23,8 +23,9 @@ app.get('/api/metrics', (req,res)=>{
   const byDate=Object.values(rows.reduce((acc:any,r:any)=>{const x=acc[r.date] ||= {date:r.date,requests:0,errors:0,cost:0,latencies:[]};x.requests+=r.requests;x.errors+=r.errors;x.cost+=r.cost_usd;if(Number.isFinite(r.p95_ms))x.latencies.push(r.p95_ms);return acc;},{})).map((d:any)=>({...d,errorRate:d.requests?round(d.errors/d.requests*100,3):0,cost:round(d.cost),p95:d.latencies.length?round(d.latencies.reduce((a:number,b:number)=>a+b,0)/d.latencies.length):null})).sort((a:any,b:any)=>a.date.localeCompare(b.date));
   res.json({summary,services:serviceRows,trend:byDate});
 });
-const port=Number(process.env.PORT)||4000;
-if (!process.env.VERCEL) {
+const env = (globalThis as any).process?.env ?? {};
+const port=Number(env.PORT)||4000;
+if (!env.VERCEL) {
   app.listen(port,()=>console.log(`API running at http://localhost:${port}`));
 }
 export default app;

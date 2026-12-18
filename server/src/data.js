@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const defaultPath = path.resolve(here, '../../data/service-usage.json');
+const relativeDataPath = path.resolve(here, '../../data/service-usage.json');
+const defaultPath = fs.existsSync(relativeDataPath)
+  ? relativeDataPath
+  : path.resolve(process.cwd(), 'data/service-usage.json');
 
 export function normalizeRows(raw) {
   const issues = { exactDuplicates: 0, conflictingKeys: [], invalidCosts: 0, missingLatency: 0, invalidRows: 0 };
